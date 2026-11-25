@@ -24,7 +24,9 @@ param (
     [string]$message, #dual use, if this parameter is refrenced triggers if condition where events are matched to the string assigned to message
     [switch]$excludeCommonIDs, #excludes a list of common events that quite often appear
     [string]$filepath, #dual use, if parameter is refrenced triggers logs to be dumped to a file at the specified path
-    [switch]$excludeInformation #switch to exclude all informational logs
+    [switch]$excludeInformation, #switch to exclude all informational logs
+    [switch]$descending, #when called reverses the order of logs output
+    [switch]$toTerminal #when specifed and filepath is specified
 )
 #function that handles complex event filtering for new conditions
 function New-EventFilter {
@@ -130,8 +132,11 @@ else {
     }
 }
 
-$logOutput = $Events | Sort-Object -Property TimeCreated | Format-Table -Property TimeCreated, Id, RecordID, LevelDisplayName, ProviderName, Message, -AutoSize;
-if($filepath){
+$logOutput = $Events | Sort-Object -Property TimeCreated -Descending:$descending | Format-Table -Property TimeCreated, Id, RecordID, LevelDisplayName, ProviderName, Message, -AutoSize;
+if($filepath -and $toTerminal){
+    $logOutput | Tee-Object -FilePath $filepath -Append;
+}
+elseif($filepath){
     $logOutput | Out-File $filepath -append;
 }
 else{
