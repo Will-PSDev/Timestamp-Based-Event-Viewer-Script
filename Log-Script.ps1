@@ -150,6 +150,3 @@ if($filepath){
 else{
     $logOutput
 }
-
-$Events | Sort-Object -Property TimeCreated | Format-Table -Property TimeCreated, Id, LevelDisplayName, ProviderName, Message -AutoSize;
-
