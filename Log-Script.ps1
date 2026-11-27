@@ -133,11 +133,19 @@ else {
 }
 
 $logOutput = $Events | Sort-Object -Property TimeCreated -Descending:$descending | Format-Table -Property TimeCreated, Id, RecordID, LevelDisplayName, ProviderName, Message, -AutoSize;
-if($filepath -and $toTerminal){
-    $logOutput | Tee-Object -FilePath $filepath -Append;
-}
-elseif($filepath){
-    $logOutput | Out-File $filepath -append;
+if($filepath){
+    if (Test-Path -Path $filepath) {
+        $overwritelog = Read-Host "A previous log for system repair script already exists, overwrie log? Y/n";
+        if ($overwritelog -eq "Y"){
+            Clear-Content -Path $logFile;
+        }
+    }
+    if($toTerminal){
+        $logOutput | Tee-Object -FilePath $filepath -Append;
+    }
+    else{
+        $logOutput | Out-File $filepath -append;
+    }
 }
 else{
     $logOutput
