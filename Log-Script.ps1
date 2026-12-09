@@ -26,7 +26,8 @@ param (
     [string]$filepath, #dual use, if parameter is refrenced triggers logs to be dumped to a file at the specified path
     [switch]$excludeInformation, #switch to exclude all informational logs
     [switch]$descending, #when called reverses the order of logs output
-    [switch]$toTerminal #when specifed and filepath is specified
+    [switch]$toTerminal, #when specifed and filepath is specified
+    [int[]]$excludeID #array of int values that can be excluded from the log output
 )
 #function that handles complex event filtering for new conditions
 function New-EventFilter {
@@ -63,7 +64,7 @@ switch ($PSCmdlet.ParameterSetName){
 
 #ifcondition to initialize list of pre-excluded event IDs
 if($excludeCommonIDs){
-    [int[]]$excludeID = 7036, 16384, 16394;
+   $excludeID += 7036, 16384, 16394;
 }
 
 #If Logic to build what conditions may exist
@@ -73,7 +74,7 @@ if ($message) {
     $filterParams['message'] = $message
 }
 
-if ($excludeCommonIDs) {
+if ($excludeID) {
     $filterParams['excludeID'] = $excludeID
 }
 
